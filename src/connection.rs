@@ -300,9 +300,13 @@ impl<Exe: Executor> ConnectionSender<Exe> {
     }
 
     pub async fn send_ping(&self) -> Result<(), ConnectionError> {
-        let (resolver, response) = oneshot::channel();
+        //let (resolver, response) = oneshot::channel();
         trace!("sending ping");
 
+        self.error.set(ConnectionError::Disconnected);
+        Err(ConnectionError::Disconnected)
+
+        /*
         match (
             self.registrations
                 .unbounded_send(Register::Ping { resolver }),
@@ -334,6 +338,7 @@ impl<Exe: Executor> ConnectionSender<Exe> {
             }
             _ => Err(ConnectionError::Disconnected),
         }
+        */
     }
 
     pub async fn lookup_topic<S: Into<String>>(

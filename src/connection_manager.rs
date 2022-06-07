@@ -44,7 +44,7 @@ impl std::default::Default for ConnectionRetryOptions {
             max_backoff: Duration::from_secs(30),
             max_retries: 12u32,
             connection_timeout: Duration::from_secs(10),
-            keep_alive: Duration::from_secs(60),
+            keep_alive: Duration::from_secs(5),
         }
     }
 }

@@ -153,6 +153,8 @@ extern crate log;
 extern crate nom;
 extern crate prost_derive;
 
+use std::{thread, time};
+
 #[cfg(test)]
 #[macro_use]
 extern crate serde;
@@ -320,13 +322,17 @@ mod tests {
 
         let message_ids: BTreeSet<u64> = (0..100).collect();
 
+        let ten_millis = time::Duration::from_millis(250);
+
         info!("will send message");
         let mut sends = Vec::new();
         for &id in &message_ids {
+            thread::sleep(ten_millis);
             let message = TestData {
                 data: "data".to_string(),
                 id,
             };
+            info!("SENDING");
             sends.push(producer.send(&message).await.unwrap());
         }
         try_join_all(sends).await.unwrap();
@@ -355,7 +361,8 @@ mod tests {
         assert!(topics[0].ends_with(&topic));
 
         let mut received = BTreeSet::new();
-        while let Ok(Some(msg)) = timeout(Duration::from_secs(10), consumer.next()).await {
+        while let Ok(Some(msg)) = timeout(Duration::from_secs(100), consumer.next()).await {
+            thread::sleep(ten_millis);
             let msg: Message<TestData> = msg.unwrap();
             info!("id: {:?}", msg.message_id());
             received.insert(msg.deserialize().unwrap().id);
