@@ -1022,6 +1022,11 @@ impl<Exe: Executor> TopicProducer<Exe> {
 
         Ok(())
     }
+
+    async fn close(&mut self) -> Result<(), Error> {
+        self.connection.sender().close_producer(self.id).await?;
+        Ok(())
+    }
 }
 
 /// Helper structure to prepare a producer
