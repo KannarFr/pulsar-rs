@@ -352,6 +352,17 @@ impl<Exe: Executor> Producer<Exe> {
             ProducerInner::Partitioned(p) => p.next().send_raw(message).await,
         }
     }
+
+    pub async fn close(&mut self) -> Result<(), Error> {
+        match &mut self.inner {
+            ProducerInner::Single(p) => p.close().await,
+            ProducerInner::Partitioned(p) => {
+                try_join_all(p.producers.iter_mut().map(|p| p.close()))
+                    .await
+                    .map(drop)
+            }
+        }
+    }
 }
 
 enum ProducerInner<Exe: Executor> {
@@ -1023,7 +1034,7 @@ impl<Exe: Executor> TopicProducer<Exe> {
         Ok(())
     }
 
-    pub async fn close(&mut self) -> Result<(), Error> {
+    pub(crate) async fn close(&mut self) -> Result<(), Error> {
         self.connection.sender().close_producer(self.id).await?;
         Ok(())
     }
