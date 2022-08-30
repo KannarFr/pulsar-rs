@@ -1023,7 +1023,7 @@ impl<Exe: Executor> TopicProducer<Exe> {
         Ok(())
     }
 
-    async fn close(&mut self) -> Result<(), Error> {
+    pub async fn close(&mut self) -> Result<(), Error> {
         self.connection.sender().close_producer(self.id).await?;
         Ok(())
     }
